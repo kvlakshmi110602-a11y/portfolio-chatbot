@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-label="Portfolio Chatbot architecture flowchart">
+  <rect width="980" height="300" fill="#faf6ef"/>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#141414"/></marker></defs>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#141414" text-anchor="middle">
+    <rect x="20" y="110" width="170" height="80" rx="12" fill="#fff" stroke="#141414" stroke-width="2"/>
+    <text x="105" y="143">Visitor question</text><text x="105" y="165" font-size="12">chat bubble / chips</text>
+    <rect x="250" y="110" width="190" height="80" rx="12" fill="#fff" stroke="#141414" stroke-width="2"/>
+    <text x="345" y="143">Normalize + match</text><text x="345" y="165" font-size="12">weighted keywords</text>
+    <polygon points="560,95 660,150 560,205 460,150" fill="#fff" stroke="#d90429" stroke-width="2"/>
+    <text x="560" y="145">Known</text><text x="560" y="165">intent?</text>
+    <rect x="720" y="40" width="240" height="70" rx="12" fill="#141414"/>
+    <text x="840" y="70" fill="#fff">Answer from knowledge base</text><text x="840" y="92" fill="#fff" font-size="12">+ links + follow-ups</text>
+    <rect x="720" y="190" width="240" height="70" rx="12" fill="#fff" stroke="#d90429" stroke-width="2"/>
+    <text x="840" y="220">Honest fallback / deflect</text><text x="840" y="242" font-size="12">email vlakshmik1106@gmail.com</text>
+    <line x1="190" y1="150" x2="246" y2="150" stroke="#141414" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="440" y1="150" x2="456" y2="150" stroke="#141414" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M620 120 L716 78" stroke="#141414" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M620 180 L716 222" stroke="#141414" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="680" y="92" font-size="12">yes</text><text x="680" y="215" font-size="12">no / sensitive</text>
+    <text x="490" y="40" font-size="20" font-weight="700">PORTFOLIO CHATBOT — HOW AN ANSWER IS CHOSEN</text>
+    <text x="490" y="66" font-size="12" fill="#5a554d">Rule-based intent matching · no external AI · never invents facts</text>
+  </g>
+</svg>
