@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Chatbot — Venkata Lakshmi Kothapalli</title>
+<style>
+  :root{--ink:#141414;--paper:#faf6ef;--red:#d90429;--muted:#5a554d}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+  header{padding:2rem 1.25rem 1rem;max-width:880px;margin:auto}
+  h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:.2rem 0;text-transform:uppercase;letter-spacing:-.02em}
+  h1 span{color:var(--red)} .sub{color:var(--muted);max-width:60ch}
+  main{max-width:880px;margin:auto;padding:0 1.25rem 6rem}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:1rem;box-shadow:6px 6px 0 var(--ink)}
+  #log{display:flex;flex-direction:column;gap:.6rem;min-height:220px;max-height:46vh;overflow:auto;padding:.25rem}
+  .msg{max-width:82%;padding:.6rem .8rem;border-radius:14px;line-height:1.45;white-space:pre-wrap}
+  .bot{background:#f1ead9;align-self:flex-start;border-bottom-left-radius:4px}
+  .user{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .meta{font-size:.72rem;color:var(--muted);align-self:flex-start}
+  .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
+  .chip{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:.35rem .8rem;cursor:pointer;font:inherit}
+  .chip:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  form{display:flex;gap:.5rem} input{flex:1;padding:.7rem .9rem;border:2px solid var(--ink);border-radius:10px;font:inherit}
+  button.send{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:.7rem 1.2rem;font:inherit;font-weight:700;cursor:pointer}
+  :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  .fb button{border:1px solid var(--muted);background:#fff;border-radius:8px;cursor:pointer;padding:.15rem .5rem;font:inherit;font-size:.8rem}
+  a{color:var(--red);font-weight:600}
+  #bubble{position:fixed;right:1.1rem;bottom:1.1rem;background:var(--red);color:#fff;border:2px solid var(--ink);
+    border-radius:999px;padding:.8rem 1.2rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <p><strong>VENKATA LAKSHMI KOTHAPALLI</strong> · Full Stack Developer · United States</p>
+  <h1>Portfolio <span>Chatbot</span></h1>
+  <p class="sub">Ask about skills, experience, projects, or education. Answers come only from a curated
+  knowledge base — transparent rule-based intent matching, no external AI service, and an honest
+  “I don't know” instead of a guess. Contact: <a href="mailto:vlakshmik1106@gmail.com">vlakshmik1106@gmail.com</a></p>
+</header>
+<main>
+  <section class="card" aria-label="Portfolio chatbot">
+    <div id="log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+    <div class="chips" id="chips" aria-label="Suggested questions"></div>
+    <form id="form">
+      <label class="sr" for="input" style="position:absolute;left:-9999px">Your question</label>
+      <input id="input" autocomplete="off" maxlength="500" placeholder="Ask about skills, experience, projects…">
+      <button class="send" type="submit">Send</button>
+    </form>
+  </section>
+</main>
+<button id="bubble" type="button" aria-label="Open chat and focus the question box">Ask me</button>
+<script>
+const log=document.getElementById('log'),chips=document.getElementById('chips'),
+      form=document.getElementById('form'),input=document.getElementById('input');
+let conversationId=null;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+function setChips(list){chips.innerHTML='';(list||[]).forEach(q=>{const b=document.createElement('button');
+  b.type='button';b.className='chip';b.textContent=q;b.onclick=()=>ask(q);chips.appendChild(b);});}
+async function ask(message){
+  add(message,'user'); input.value='';
+  const typing=add('Typing…','bot'); typing.setAttribute('aria-label','Assistant is typing');
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message,conversationId})});
+    const data=await res.json(); typing.remove();
+    if(!res.ok){add(data.error||'Something went wrong.','bot');return;}
+    conversationId=data.conversationId;
+    const bubble=add(data.answer,'bot');
+    (data.links||[]).forEach(l=>{const p=document.createElement('div');
+      const a=document.createElement('a');a.href=l.url;a.textContent=l.label;a.target='_blank';a.rel='noopener';
+      p.appendChild(a);bubble.appendChild(p);});
+    const meta=document.createElement('div');meta.className='meta';
+    meta.textContent='intent: '+data.intent+' · confidence: '+data.confidence+
+      (data.matched&&data.matched.length?' · matched: '+data.matched.join(', '):'');
+    log.appendChild(meta);
+    const fb=document.createElement('div');fb.className='fb meta';
+    fb.innerHTML='Helpful? ';
+    [['Yes',true],['No',false]].forEach(([label,val])=>{const b=document.createElement('button');
+      b.type='button';b.textContent=label;
+      b.onclick=async()=>{await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({helpful:val})});fb.textContent='Thanks for the feedback.';};
+      fb.appendChild(b);});
+    log.appendChild(fb); log.scrollTop=log.scrollHeight;
+    setChips(data.followUps);
+  }catch(e){typing.remove();add('Network error — is the demo server running?','bot');}
+}
+form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(v)ask(v);});
+document.getElementById('bubble').addEventListener('click',()=>{input.focus();window.scrollTo({top:0,behavior:'smooth'});});
+fetch('/api/summary').then(r=>r.json()).then(s=>setChips(s.suggestions)).catch(()=>{});
+add("Hi! Ask me about Venkata's skills, experience, projects, or education — or tap a suggestion below.",'bot');
+</script>
+</body>
+</html>
